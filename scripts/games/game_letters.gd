@@ -21,8 +21,8 @@ var _bubbles: Array[_LetterBubble] = []
 func _setup_game() -> void:
 	skill_id = "letters"
 	_playfield = Control.new()
-	_playfield.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stage_host.add_child(_playfield)
+	_playfield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	call_deferred("_start_next_round", true)
 
 func _start_next_round(with_intro: bool = false) -> void:

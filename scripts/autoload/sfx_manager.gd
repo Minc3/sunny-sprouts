@@ -39,6 +39,7 @@ func play(sound_name: String, pitch_variance: float = 0.04) -> void:
 		return
 	var p := _sfx_players[_sfx_idx]
 	_sfx_idx = (_sfx_idx + 1) % _sfx_players.size()
+	p.stop()
 	p.stream = _sounds[sound_name]
 	p.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)
 	p.play()
@@ -48,6 +49,7 @@ func play_marimba_note(semitone_offset: int) -> void:
 		return
 	var p := _sfx_players[_sfx_idx]
 	_sfx_idx = (_sfx_idx + 1) % _sfx_players.size()
+	p.stop()
 	p.stream = _sounds["marimba_c"]
 	p.pitch_scale = pow(2.0, float(semitone_offset) / 12.0)
 	p.play()
@@ -87,7 +89,7 @@ func _samples_to_wav(samples: PackedFloat32Array, loop: bool = false) -> AudioSt
 	if loop:
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
-		wav.loop_end = samples.size()
+		wav.loop_end = maxi(0, samples.size() - 1)
 	return wav
 
 func _make_marimba_chord(freqs: Array, duration: float, decay: float, amp: float) -> AudioStreamWAV:

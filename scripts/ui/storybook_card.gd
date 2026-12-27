@@ -28,12 +28,29 @@ var _shake_timer: float = 0.0
 var _celebrate_timer: float = 0.0
 var _flip_scale_x: float = 1.0
 
+var _shadow_sb: StyleBoxFlat
+var _body_sb: StyleBoxFlat
+var _hi_sb: StyleBoxFlat
+
 func _ready() -> void:
 	_phase = randf() * TAU
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_entered.connect(func(): _hover = true)
 	mouse_exited.connect(func(): _hover = false; _down = false)
+
+	_shadow_sb = StyleBoxFlat.new()
+	_shadow_sb.bg_color = Color(0.16, 0.12, 0.08, 0.18)
+	_shadow_sb.set_corner_radius_all(26)
+
+	_body_sb = StyleBoxFlat.new()
+	_body_sb.set_border_width_all(5)
+	_body_sb.border_width_bottom = 9
+	_body_sb.set_corner_radius_all(26)
+
+	_hi_sb = StyleBoxFlat.new()
+	_hi_sb.bg_color = Color(1.0, 1.0, 1.0, 0.32)
+	_hi_sb.set_corner_radius_all(14)
 
 func shake() -> void:
 	_shake_timer = 0.42
@@ -91,11 +108,8 @@ func _draw() -> void:
 	var half := size * 0.5
 	var rect := Rect2(-half + Vector2(4, 4), size - Vector2(8, 12))
 
-	# Soft card drop shadow
-	var sh_sb := StyleBoxFlat.new()
-	sh_sb.bg_color = Color(0.16, 0.12, 0.08, 0.18)
-	sh_sb.set_corner_radius_all(26)
-	draw_style_box(sh_sb, Rect2(rect.position + Vector2(0, 7), rect.size))
+	# Soft card drop shadow (reusing pre-allocated StyleBoxFlat — zero per-frame allocations)
+	draw_style_box(_shadow_sb, Rect2(rect.position + Vector2(0, 7), rect.size))
 
 	# Main card body
 	var bg := accent_color
@@ -106,20 +120,13 @@ func _draw() -> void:
 	elif _celebrate_timer > 0.0 or is_matched:
 		bdr = UiTheme.SUN_GOLD
 
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = bdr
-	sb.set_border_width_all(5)
-	sb.border_width_bottom = 9
-	sb.set_corner_radius_all(26)
-	draw_style_box(sb, rect)
+	_body_sb.bg_color = bg
+	_body_sb.border_color = bdr
+	draw_style_box(_body_sb, rect)
 
 	# Subtle glossy top highlight
 	var hi_rect := Rect2(rect.position + Vector2(14, 8), Vector2(rect.size.x - 28, rect.size.y * 0.18))
-	var hi_sb := StyleBoxFlat.new()
-	hi_sb.bg_color = Color(1.0, 1.0, 1.0, 0.32)
-	hi_sb.set_corner_radius_all(14)
-	draw_style_box(hi_sb, hi_rect)
+	draw_style_box(_hi_sb, hi_rect)
 
 	var font := ThemeDB.fallback_font
 
@@ -160,12 +167,14 @@ func _draw() -> void:
 			var ts2 := font.get_string_size(sub_label, HORIZONTAL_ALIGNMENT_CENTER, -1, ssize)
 			draw_string(font, Vector2(-ts2.x * 0.5, half.y - 21.0), sub_label, HORIZONTAL_ALIGNMENT_LEFT, -1, ssize, UiTheme.INK_SOFT)
 
-	# Golden sparkle ring on celebrate
+	# Golden sparkle ring on celebrate (guarded against sub-pixel degenerate polygons)
 	if _celebrate_timer > 0.0:
 		var p := _celebrate_timer / 0.65
-		for i in range(6):
-			var a := TAU * float(i) / 6.0 + _time * 4.0
-			var sp := Vector2(cos(a) * w * 0.45, sin(a) * h * 0.45)
-			StorybookArt.draw_shape(self, "star", sp, 14.0 * p, UiTheme.SUN_GOLD, 0.0, false)
+		var star_r := 14.0 * p
+		if star_r >= 3.0:
+			for i in range(6):
+				var a := TAU * float(i) / 6.0 + _time * 4.0
+				var sp := Vector2(cos(a) * w * 0.45, sin(a) * h * 0.45)
+				StorybookArt.draw_shape(self, "star", sp, star_r, UiTheme.SUN_GOLD, 0.0, false)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -19,17 +19,22 @@ var _progress_row: HBoxContainer
 var _star_dots: Array[Control] = []
 var _stage_host: Control
 var _done_overlay: PanelContainer
+var _round_timer: Timer
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_round_timer = Timer.new()
+	_round_timer.one_shot = true
+	_round_timer.timeout.connect(_on_round_timer_timeout)
+	add_child(_round_timer)
 	_build_base_layout()
 	_setup_game()
 
 func _build_base_layout() -> void:
 	var vbox := VBoxContainer.new()
-	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vbox.add_theme_constant_override("separation", 10)
 	add_child(vbox)
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vbox.add_theme_constant_override("separation", 10)
 
 	# Progress star dots bar
 	var top_center := CenterContainer.new()
@@ -57,7 +62,7 @@ func _build_base_layout() -> void:
 func _setup_game() -> void:
 	pass
 
-func _start_next_round() -> void:
+func _start_next_round(_with_intro: bool = false) -> void:
 	pass
 
 func _update_star_dots() -> void:
@@ -79,16 +84,17 @@ func mark_round_won(voice_clips: Array[String], confetti_pos: Vector2 = Vector2.
 	if not voice_clips.is_empty():
 		VoiceManager.speak_sequence(voice_clips)
 
-	var timer := get_tree().create_timer(delay_sec)
-	timer.timeout.connect(func():
-		if not is_inside_tree():
-			return
-		if current_round >= total_rounds:
-			_show_victory_banner()
-		else:
-			input_locked = false
-			_start_next_round()
-	, CONNECT_ONE_SHOT)
+	_round_timer.stop()
+	_round_timer.start(delay_sec)
+
+func _on_round_timer_timeout() -> void:
+	if not is_inside_tree():
+		return
+	if current_round >= total_rounds:
+		_show_victory_banner()
+	else:
+		input_locked = false
+		_start_next_round(false)
 
 func mark_wrong_tap(card: Control = null) -> void:
 	SfxManager.play("oops")
@@ -110,13 +116,13 @@ func _show_victory_banner() -> void:
 		VoiceManager.speak_random(["round_complete_1", "round_complete_2"])
 
 	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.14, 0.16, 0.22, 0.36)
 	add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var cc := CenterContainer.new()
-	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(cc)
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_done_overlay = PanelContainer.new()
 	_done_overlay.custom_minimum_size = Vector2(540, 340)
@@ -162,11 +168,12 @@ func _show_victory_banner() -> void:
 	UiTheme.style_pill_button(play_again, UiTheme.MINT, UiTheme.MINT_DARK, Color.WHITE, 24)
 	play_again.pressed.connect(func():
 		SfxManager.play("tap")
+		_round_timer.stop()
 		dim.queue_free()
 		current_round = 0
 		input_locked = false
 		_update_star_dots()
-		_start_next_round()
+		_start_next_round(false)
 	)
 	btn_row.add_child(play_again)
 

@@ -100,9 +100,13 @@ class _PatternTrainView extends Control:
 	var _t: float = 0.0
 	var _offset_x: float = 0.0
 	var _wheel_rot: float = 0.0
+	var _car_sb: StyleBoxFlat
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(960, 220)
+		_car_sb = StyleBoxFlat.new()
+		_car_sb.set_border_width_all(5)
+		_car_sb.set_corner_radius_all(18)
 
 	func set_sequence(seq: Array[Dictionary]) -> void:
 		sequence = seq
@@ -161,12 +165,9 @@ class _PatternTrainView extends Control:
 			draw_line(Vector2(cx - 16.0, car_y + 72.0), Vector2(cx + 4.0, car_y + 72.0), Color(0.24, 0.24, 0.28), 6.0)
 			var is_mystery := (i == 4)
 			var col: Color = car_cols[i % car_cols.size()]
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = UiTheme.CREAM if is_mystery and solved_item.is_empty() else col.lightened(0.45)
-			sb.border_color = UiTheme.SUN_DARK if is_mystery else col
-			sb.set_border_width_all(5)
-			sb.set_corner_radius_all(18)
-			draw_style_box(sb, Rect2(cx, car_y - 6.0, 128.0, 96.0))
+			_car_sb.bg_color = UiTheme.CREAM if is_mystery and solved_item.is_empty() else col.lightened(0.45)
+			_car_sb.border_color = UiTheme.SUN_DARK if is_mystery else col
+			draw_style_box(_car_sb, Rect2(cx, car_y - 6.0, 128.0, 96.0))
 
 			# Car base bar & wheels
 			draw_rect(Rect2(cx - 4.0, car_y + 84.0, 136.0, 12.0), col.darkened(0.2))

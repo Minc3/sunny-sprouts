@@ -10,6 +10,7 @@ const VOICE_DIR := "res://assets/audio/voice/"
 const MANIFEST_PATH := "res://assets/audio/voice/manifest.json"
 
 var _player: AudioStreamPlayer
+var _fallback_timer: Timer
 var _manifest: Dictionary = {}
 var _stream_cache: Dictionary = {}
 var _queue: Array[String] = []
@@ -27,6 +28,11 @@ func _ready() -> void:
 	_player.bus = &"Voice"
 	add_child(_player)
 	_player.finished.connect(_on_clip_finished)
+
+	_fallback_timer = Timer.new()
+	_fallback_timer.one_shot = true
+	_fallback_timer.timeout.connect(_on_clip_finished)
+	add_child(_fallback_timer)
 
 	_voice_bus_idx = AudioServer.get_bus_index(&"Voice")
 	_music_bus_idx = AudioServer.get_bus_index(&"Music")
@@ -49,7 +55,8 @@ func _process(delta: float) -> void:
 	if _player.playing and _voice_bus_idx >= 0:
 		var db := AudioServer.get_bus_peak_volume_left_db(_voice_bus_idx, 0)
 		var linear := db_to_linear(db)
-		target_open = clampf(linear * 3.8, 0.0, 1.0)
+		if is_finite(linear):
+			target_open = clampf(linear * 3.8, 0.0, 1.0)
 	mouth_openness = lerpf(mouth_openness, target_open, clampf(delta * 24.0, 0.0, 1.0))
 
 	# Gentle music ducking while Pip speaks
@@ -90,6 +97,7 @@ func repeat_last_prompt() -> void:
 
 func stop_voice() -> void:
 	_queue.clear()
+	_fallback_timer.stop()
 	_player.stop()
 	if is_speaking:
 		is_speaking = false
@@ -114,6 +122,8 @@ func _play_now(clip_id: String, fallback_caption: String = "") -> void:
 	current_caption = caption
 	caption_changed.emit(current_caption)
 
+	_fallback_timer.stop()
+	_player.stop()
 	var stream := _load_stream(clip_id)
 	if stream:
 		_player.stream = stream
@@ -126,7 +136,7 @@ func _play_now(clip_id: String, fallback_caption: String = "") -> void:
 		if not is_speaking:
 			is_speaking = true
 			speaking_changed.emit(true)
-		get_tree().create_timer(1.2).timeout.connect(_on_clip_finished, CONNECT_ONE_SHOT)
+		_fallback_timer.start(1.2)
 
 func _on_clip_finished() -> void:
 	if not _queue.is_empty():

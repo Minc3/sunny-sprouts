@@ -58,6 +58,8 @@ static func _ellipse_pts(center: Vector2, rx: float, ry: float, segs: int = 28, 
 	return pts
 
 static func draw_ellipse(ci: CanvasItem, center: Vector2, rx: float, ry: float, color: Color, rot: float = 0.0) -> void:
+	if rx < 1.0 or ry < 1.0:
+		return
 	ci.draw_colored_polygon(_ellipse_pts(center, rx, ry, 28, rot), color)
 
 static func draw_ellipse_outline(ci: CanvasItem, center: Vector2, rx: float, ry: float, color: Color, width: float = 3.0, rot: float = 0.0) -> void:
@@ -506,6 +508,8 @@ static func draw_item(ci: CanvasItem, key: String, c: Vector2, s: float, t: floa
 			draw_shape(ci, "star", p, s, Color(1.0, 0.82, 0.20), t, false)
 
 static func draw_shape(ci: CanvasItem, key: String, c: Vector2, s: float, col: Color, t: float = 0.0, silhouette: bool = false) -> void:
+	if s < 2.5:
+		return
 	var p := c + Vector2(0, sin(t * 2.4) * s * 0.025) if not silhouette else c
 	var outline := col.darkened(0.25) if not silhouette else Color(0.22, 0.18, 0.16, 0.45)
 	var lw := maxf(2.5, s * 0.04)

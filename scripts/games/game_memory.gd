@@ -8,9 +8,15 @@ var _first_card: StorybookCard = null
 var _second_card: StorybookCard = null
 var _pairs_total: int = 3
 var _pairs_found: int = 0
+var _flip_timer: Timer
+var _pending_action: String = ""
 
 func _setup_game() -> void:
 	skill_id = "memory"
+	_flip_timer = Timer.new()
+	_flip_timer.one_shot = true
+	_flip_timer.timeout.connect(_on_flip_timer_timeout)
+	add_child(_flip_timer)
 	total_rounds = 3 if GameState.age_mode == "little" else 4
 	# Rebuild star dots to match pair count
 	for c in _progress_row.get_children():
@@ -33,6 +39,9 @@ func _setup_game() -> void:
 	_start_next_round(true)
 
 func _start_next_round(with_intro: bool = false) -> void:
+	if _flip_timer:
+		_flip_timer.stop()
+	_pending_action = ""
 	for c in _grid.get_children():
 		c.queue_free()
 	_first_card = null
@@ -96,28 +105,33 @@ func _on_card_pressed(card: StorybookCard) -> void:
 		VoiceManager.speak_sequence(["animal_name_" + card.card_id, "memory_match"])
 
 		var is_all_done := _pairs_found >= _pairs_total
-		get_tree().create_timer(1.8 if not is_all_done else 2.2).timeout.connect(func():
-			if not is_inside_tree():
-				return
-			_first_card = null
-			_second_card = null
-			if is_all_done:
-				_show_victory_banner()
-			else:
-				input_locked = false
-		, CONNECT_ONE_SHOT)
+		_pending_action = "match_done" if is_all_done else "match_continue"
+		_flip_timer.stop()
+		_flip_timer.start(1.8 if not is_all_done else 2.2)
 	else:
 		VoiceManager.speak_sequence(["animal_name_" + card.card_id, "memory_try"])
-		var c1 := _first_card
-		var c2 := _second_card
-		get_tree().create_timer(1.35).timeout.connect(func():
-			if not is_inside_tree():
-				return
-			if is_instance_valid(c1):
-				c1.animate_flip(true)
-			if is_instance_valid(c2):
-				c2.animate_flip(true)
-			_first_card = null
-			_second_card = null
-			input_locked = false
-		, CONNECT_ONE_SHOT)
+		_pending_action = "mismatch"
+		_flip_timer.stop()
+		_flip_timer.start(1.35)
+
+func _on_flip_timer_timeout() -> void:
+	if not is_inside_tree():
+		return
+	var action := _pending_action
+	_pending_action = ""
+	if action == "mismatch":
+		if is_instance_valid(_first_card):
+			_first_card.animate_flip(true)
+		if is_instance_valid(_second_card):
+			_second_card.animate_flip(true)
+		_first_card = null
+		_second_card = null
+		input_locked = false
+	elif action == "match_done":
+		_first_card = null
+		_second_card = null
+		_show_victory_banner()
+	elif action == "match_continue":
+		_first_card = null
+		_second_card = null
+		input_locked = false
