@@ -90,15 +90,15 @@ func _build_ui() -> void:
 	vb.add_child(per_lbl)
 
 	var per_grid := GridContainer.new()
-	per_grid.columns = 5
+	per_grid.columns = 4
 	per_grid.add_theme_constant_override("h_separation", 8)
 	per_grid.add_theme_constant_override("v_separation", 8)
 	vb.add_child(per_grid)
 
-	for gid in ["animals", "colors", "counting", "numbers", "letters", "shapes", "drawing", "sounds", "memory", "patterns"]:
+	for gid in ["animals", "habitats", "colors", "counting", "numbers", "letters", "shapes", "drawing", "sounds", "memory", "patterns"]:
 		var b := Button.new()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 46)
+		b.custom_minimum_size = Vector2(0, 42)
 		b.pressed.connect(func():
 			SfxManager.play("tap")
 			GameState.cycle_game_difficulty(gid)
@@ -191,9 +191,9 @@ func _refresh() -> void:
 	UiTheme.style_pill_button(_hard_btn, UiTheme.CORAL if is_h else Color(0.88, 0.86, 0.82), UiTheme.CORAL_DARK if is_h else Color(0.74, 0.72, 0.68), Color.WHITE if is_h else UiTheme.INK, 16, 18)
 
 	var short_names := {
-		"animals": "Animals", "colors": "Colors", "counting": "Counting", "numbers": "Numbers",
-		"letters": "Letters", "shapes": "Shapes", "drawing": "Drawing", "sounds": "Sounds",
-		"memory": "Memory", "patterns": "Patterns",
+		"animals": "Animals", "habitats": "Homes", "colors": "Colors", "counting": "Counting",
+		"numbers": "Numbers", "letters": "Letters", "shapes": "Shapes", "drawing": "Drawing",
+		"sounds": "Sounds", "memory": "Memory", "patterns": "Patterns",
 	}
 	for gid in _game_diff_btns.keys():
 		var btn: Button = _game_diff_btns[gid]
@@ -216,6 +216,6 @@ func _refresh() -> void:
 	var sr := GameState.skill_rounds
 	_progress_lbl.text = (
 		"Golden Stars: %d   |   Stickers Unlocked: %d / %d\n" % [GameState.stars, GameState.unlocked_stickers.size(), GameState.STICKER_CATALOG.size()] +
-		"Animals: %d  Colors: %d  Counting: %d  Numbers: %d  Letters: %d\n" % [sr["animals"], sr["colors"], sr["counting"], sr["numbers"], sr["letters"]] +
+		"Animals: %d  Homes: %d  Colors: %d  Counting: %d  Numbers: %d  Letters: %d\n" % [sr["animals"], sr["habitats"], sr["colors"], sr["counting"], sr["numbers"], sr["letters"]] +
 		"Shapes: %d  Drawing: %d  Sounds: %d  Memory: %d  Patterns: %d" % [sr["shapes"], sr["drawing"], sr["sounds"], sr["memory"], sr["patterns"]]
 	)

@@ -239,6 +239,7 @@ func _launch_game(game_id: String) -> void:
 	var game: MiniGameBase = null
 	match game_id:
 		"animals": game = GameAnimals.new()
+		"habitats": game = GameHabitats.new()
 		"colors": game = GameColors.new()
 		"counting": game = GameCounting.new()
 		"numbers": game = GameNumbers.new()

@@ -20,6 +20,7 @@ const GAME_LABELS := {
 	"patterns": "Pattern Train",
 	"numbers": "Number Pop",
 	"drawing": "Shape Tracer",
+	"habitats": "Animal Homes",
 }
 
 const STICKER_CATALOG: Array[Dictionary] = [
@@ -62,6 +63,7 @@ var skill_rounds: Dictionary = {
 	"patterns": 0,
 	"numbers": 0,
 	"drawing": 0,
+	"habitats": 0,
 }
 
 # Global default difficulty ("easy", "medium", "hard") + optional per-game overrides

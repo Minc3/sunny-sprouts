@@ -121,6 +121,8 @@ static func draw_illustration(ci: CanvasItem, kind: String, key: String, center:
 			draw_animal(ci, key, center, radius, t, phase)
 		"item":
 			draw_item(ci, key, center, radius, t, phase)
+		"habitat":
+			draw_habitat(ci, key, center, radius, t)
 		"shape":
 			var col := Color(0.98, 0.44, 0.36)
 			for sd in SHAPE_DATA:
@@ -847,3 +849,157 @@ static func draw_shape(ci: CanvasItem, key: String, c: Vector2, s: float, col: C
 		var face_offset := Vector2(0, 0.10 * s) if key == "triangle" else (Vector2(-0.14 * s, 0.0) if key == "moon" else Vector2.ZERO)
 		_draw_cute_eyes(ci, p + face_offset, s * 0.78, 0.18, -0.06, t, 0.4, 0.068)
 		_draw_smile(ci, p + face_offset + Vector2(0, 0.08 * s), 0.11 * s, lw * 0.85)
+
+static func draw_habitat(ci: CanvasItem, key: String, c: Vector2, s: float, t: float = 0.0) -> void:
+	if s < 4.0:
+		return
+	var r := s * 0.88
+	var lw := maxf(2.0, s * 0.032)
+
+	match key:
+		"farm":
+			# Sunny blue sky medallion + green pasture + red barn + fence!
+			ci.draw_circle(c, r, Color(0.58, 0.86, 1.0))
+			ci.draw_circle(c + Vector2(0.46, -0.46) * r, 0.22 * r, Color(1.0, 0.86, 0.24))
+			draw_ellipse(ci, c + Vector2(0, 0.44) * r, 0.90 * r, 0.44 * r, Color(0.42, 0.78, 0.36))
+			# Classic red barn with gambrel roof & white X-door
+			var bx := c.x - 0.44 * r
+			var by := c.y - 0.10 * r
+			var bw := 0.76 * r
+			var bh := 0.56 * r
+			ci.draw_rect(Rect2(bx, by, bw, bh), Color(0.86, 0.22, 0.20))
+			ci.draw_colored_polygon(PackedVector2Array([
+				Vector2(bx - 0.08 * r, by + 0.04 * r),
+				Vector2(bx + bw * 0.20, by - 0.28 * r),
+				Vector2(bx + bw * 0.50, by - 0.40 * r),
+				Vector2(bx + bw * 0.80, by - 0.28 * r),
+				Vector2(bx + bw + 0.08 * r, by + 0.04 * r),
+			]), Color(0.56, 0.16, 0.14))
+			# White X barn door
+			var dr := Rect2(bx + bw * 0.26, by + bh * 0.32, bw * 0.48, bh * 0.68)
+			ci.draw_rect(dr, Color(0.72, 0.16, 0.14))
+			ci.draw_rect(dr, Color.WHITE, false, lw)
+			ci.draw_line(dr.position, dr.position + dr.size, Color.WHITE, lw * 0.85)
+			ci.draw_line(dr.position + Vector2(dr.size.x, 0), dr.position + Vector2(0, dr.size.y), Color.WHITE, lw * 0.85)
+			# Wooden fence posts on right
+			for fx in [0.42, 0.62]:
+				ci.draw_rect(Rect2(c.x + fx * r, c.y + 0.20 * r, 0.08 * r, 0.34 * r), Color(0.95, 0.90, 0.80))
+			ci.draw_rect(Rect2(c.x + 0.36 * r, c.y + 0.28 * r, 0.42 * r, 0.07 * r), Color(0.95, 0.90, 0.80))
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.86, 0.22, 0.20), lw * 1.1, true)
+
+		"ocean":
+			# Deep sparkling turquoise ocean + sandy floor + bubbles + coral!
+			ci.draw_circle(c, r, Color(0.18, 0.62, 0.92))
+			draw_ellipse(ci, c + Vector2(0, 0.56) * r, 0.78 * r, 0.30 * r, Color(0.96, 0.84, 0.54))
+			# Animated ocean surface waves
+			var wave_off := sin(t * 3.0) * 0.06 * r
+			for wy_i in range(3):
+				var wy := c.y - 0.36 * r + float(wy_i) * 0.24 * r
+				for wx_i in range(-2, 3):
+					var wx := c.x + float(wx_i) * 0.34 * r + (wave_off if wy_i % 2 == 0 else -wave_off)
+					ci.draw_arc(Vector2(wx, wy), 0.17 * r, 0.1 * PI, 0.9 * PI, 10, Color(0.76, 0.96, 1.0, 0.78), lw, true)
+			# Coral & rising bubbles
+			draw_ellipse(ci, c + Vector2(-0.34, 0.36) * r, 0.12 * r, 0.24 * r, Color(0.98, 0.46, 0.52), -0.2)
+			draw_ellipse(ci, c + Vector2(-0.20, 0.40) * r, 0.10 * r, 0.18 * r, Color(0.98, 0.58, 0.34), 0.25)
+			for b in range(3):
+				var by := fmod(0.2 - t * 0.22 + float(b) * 0.33 + 10.0, 0.9) - 0.45
+				ci.draw_circle(c + Vector2(0.28 + float(b) * 0.12, by) * r, (0.07 - float(b) * 0.012) * r, Color(0.86, 0.98, 1.0, 0.75))
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.14, 0.48, 0.80), lw * 1.1, true)
+
+		"pond":
+			# Calm sky-blue pond + green lily pads + blooming pink lotus + reeds!
+			ci.draw_circle(c, r, Color(0.46, 0.84, 0.98))
+			draw_ellipse(ci, c + Vector2(0, 0.44) * r, 0.86 * r, 0.42 * r, Color(0.24, 0.66, 0.86))
+			# Cattail reeds tucked cleanly inside the left side of the medallion
+			for rx_off in [-0.42, -0.28]:
+				var sway := sin(t * 2.5 + rx_off * 4.0) * 0.04
+				ci.draw_line(c + Vector2(rx_off, 0.40) * r, c + Vector2(rx_off + sway, -0.34) * r, Color(0.22, 0.58, 0.24), lw * 1.2)
+				draw_ellipse(ci, c + Vector2(rx_off + sway, -0.24) * r, 0.055 * r, 0.13 * r, Color(0.46, 0.26, 0.12))
+			# Two cheerful floating lily pads + pink lotus flower
+			var bob := sin(t * 2.6) * 0.03
+			draw_ellipse(ci, c + Vector2(0.06, 0.34 + bob) * r, 0.32 * r, 0.14 * r, Color(0.28, 0.74, 0.32))
+			draw_ellipse(ci, c + Vector2(0.38, 0.12 - bob) * r, 0.24 * r, 0.12 * r, Color(0.34, 0.80, 0.38))
+			for k in range(5):
+				var a := -PI + PI * float(k) / 4.0
+				draw_ellipse(ci, c + Vector2(0.06, 0.24 + bob) * r + Vector2(cos(a) * 0.10, sin(a) * 0.05) * r, 0.075 * r, 0.12 * r, Color(0.99, 0.54, 0.76), a * 0.45)
+			ci.draw_circle(c + Vector2(0.06, 0.26 + bob) * r, 0.065 * r, Color(1.0, 0.86, 0.26))
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.22, 0.62, 0.78), lw * 1.1, true)
+
+		"jungle":
+			# Lush emerald rainforest + bamboo stalks + hanging vine + tropical flower!
+			ci.draw_circle(c, r, Color(0.24, 0.68, 0.36))
+			# Bamboo stalks tucked neatly inside medallion
+			for bx_off in [-0.42, -0.22, 0.38]:
+				var h_lim := sqrt(maxf(0.05, 0.94 - bx_off * bx_off))
+				ci.draw_line(c + Vector2(bx_off, h_lim * 0.92) * r, c + Vector2(bx_off, -h_lim * 0.86) * r, Color(0.46, 0.82, 0.36), lw * 2.2)
+			# Lush hanging canopy & gently swaying vine
+			for lx in [-0.42, -0.14, 0.14, 0.42]:
+				ci.draw_circle(c + Vector2(lx, -0.52) * r, 0.28 * r, Color(0.14, 0.50, 0.24))
+			var vsway := sin(t * 2.8) * 0.08
+			ci.draw_line(c + Vector2(0.08, -0.52) * r, c + Vector2(0.08 + vsway, 0.36) * r, Color(0.18, 0.44, 0.16), lw * 1.4)
+			# Big tropical leaves at bottom + bright hibiscus flower
+			draw_ellipse(ci, c + Vector2(-0.36, 0.44) * r, 0.32 * r, 0.16 * r, Color(0.16, 0.56, 0.26), -0.35)
+			draw_ellipse(ci, c + Vector2(0.36, 0.44) * r, 0.32 * r, 0.16 * r, Color(0.16, 0.56, 0.26), 0.35)
+			for k in range(5):
+				var a := TAU * float(k) / 5.0
+				ci.draw_circle(c + Vector2(0.26, 0.28) * r + Vector2(cos(a), sin(a)) * 0.11 * r, 0.085 * r, Color(1.0, 0.42, 0.48))
+			ci.draw_circle(c + Vector2(0.26, 0.28) * r, 0.055 * r, Color(1.0, 0.88, 0.26))
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.14, 0.46, 0.22), lw * 1.1, true)
+
+		"savanna":
+			# Warm golden sunset sky + glowing sun + golden grass + iconic flat-top acacia tree!
+			ci.draw_circle(c, r, Color(1.0, 0.74, 0.34))
+			ci.draw_circle(c + Vector2(-0.34, -0.30) * r, 0.28 * r, Color(1.0, 0.94, 0.56))
+			draw_ellipse(ci, c + Vector2(0, 0.52) * r, 0.88 * r, 0.40 * r, Color(0.86, 0.64, 0.20))
+			# Iconic flat-topped African acacia tree on right!
+			ci.draw_line(c + Vector2(0.24, 0.42) * r, c + Vector2(0.22, -0.10) * r, Color(0.42, 0.26, 0.14), lw * 2.4)
+			ci.draw_line(c + Vector2(0.22, 0.04) * r, c + Vector2(-0.04, -0.12) * r, Color(0.42, 0.26, 0.14), lw * 1.5)
+			ci.draw_line(c + Vector2(0.22, 0.02) * r, c + Vector2(0.46, -0.14) * r, Color(0.42, 0.26, 0.14), lw * 1.5)
+			draw_ellipse(ci, c + Vector2(0.20, -0.18) * r, 0.56 * r, 0.16 * r, Color(0.32, 0.56, 0.22))
+			draw_ellipse(ci, c + Vector2(0.26, -0.26) * r, 0.38 * r, 0.12 * r, Color(0.40, 0.66, 0.26))
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.84, 0.52, 0.14), lw * 1.1, true)
+
+		"ice":
+			# Crisp arctic sky + glittering iceberg + icy water + falling snowflakes!
+			ci.draw_circle(c, r, Color(0.72, 0.92, 1.0))
+			draw_ellipse(ci, c + Vector2(0, 0.56) * r, 0.86 * r, 0.36 * r, Color(0.28, 0.64, 0.90))
+			# Sparkling white/cyan iceberg
+			ci.draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-0.62, 0.38) * r,
+				c + Vector2(-0.34, -0.24) * r,
+				c + Vector2(-0.08, 0.02) * r,
+				c + Vector2(0.24, -0.44) * r,
+				c + Vector2(0.62, 0.38) * r,
+			]), Color(0.96, 0.99, 1.0))
+			ci.draw_colored_polygon(PackedVector2Array([
+				c + Vector2(0.24, -0.44) * r,
+				c + Vector2(0.14, 0.38) * r,
+				c + Vector2(0.62, 0.38) * r,
+			]), Color(0.82, 0.94, 1.0))
+			# Gently falling snowflakes
+			for f in range(5):
+				var fx := -0.52 + float(f) * 0.26 + sin(t * 2.0 + float(f)) * 0.05
+				var fy := fmod(t * 0.24 + float(f) * 0.23, 0.9) - 0.55
+				ci.draw_circle(c + Vector2(fx, fy) * r, 0.055 * r, Color.WHITE)
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.40, 0.76, 0.96), lw * 1.1, true)
+
+		"forest":
+			# Cozy woodland clearing + tall layered pine trees + mossy floor!
+			ci.draw_circle(c, r, Color(0.64, 0.88, 0.96))
+			draw_ellipse(ci, c + Vector2(0, 0.54) * r, 0.88 * r, 0.38 * r, Color(0.36, 0.68, 0.30))
+			# 3 cozy pine trees (left, right, tall center)
+			for tree in [[-0.44, 0.16, 0.72], [0.44, 0.18, 0.70], [0.0, 0.10, 0.95]]:
+				var tx := c.x + float(tree[0]) * r
+				var ty := c.y + float(tree[1]) * r
+				var ts := float(tree[2]) * r
+				ci.draw_rect(Rect2(tx - 0.06 * ts, ty + 0.14 * ts, 0.12 * ts, 0.26 * ts), Color(0.48, 0.30, 0.16))
+				for tier in range(3):
+					var tw := (0.34 - float(tier) * 0.07) * ts
+					var top_y := ty - (0.14 + float(tier) * 0.22) * ts
+					var bot_y := top_y + 0.34 * ts
+					ci.draw_colored_polygon(PackedVector2Array([
+						Vector2(tx, top_y),
+						Vector2(tx + tw, bot_y),
+						Vector2(tx - tw, bot_y),
+					]), Color(0.18, 0.54, 0.28) if tier % 2 == 0 else Color(0.24, 0.64, 0.32))
+			ci.draw_arc(c, r, 0.0, TAU, 36, Color(0.20, 0.54, 0.28), lw * 1.1, true)
