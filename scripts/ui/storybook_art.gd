@@ -16,11 +16,25 @@ const ANIMAL_NAMES := {
 	"monkey": "Monkey",
 	"whale": "Whale",
 	"penguin": "Penguin",
+	"panda": "Panda",
+	"bunny": "Bunny",
+	"bear": "Bear",
+	"giraffe": "Giraffe",
+	"zebra": "Zebra",
+	"tiger": "Tiger",
+	"sheep": "Sheep",
+	"horse": "Horse",
+	"bee": "Bee",
+	"turtle": "Turtle",
+	"koala": "Koala",
+	"fox": "Fox",
 }
 
 const ANIMAL_KEYS: Array[String] = [
 	"lion", "elephant", "duck", "frog", "cow", "cat",
 	"dog", "pig", "owl", "monkey", "whale", "penguin",
+	"panda", "bunny", "bear", "giraffe", "zebra", "tiger",
+	"sheep", "horse", "bee", "turtle", "koala", "fox",
 ]
 
 const COLOR_DATA: Array[Dictionary] = [
@@ -378,6 +392,251 @@ static func draw_animal(ci: CanvasItem, key: String, c: Vector2, s: float, t: fl
 			_draw_cheeks(ci, p, s, 0.26, -0.02)
 			# Cute orange beak
 			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-0.12, -0.04) * s, p + Vector2(0.12, -0.04) * s, p + Vector2(0, 0.10) * s]), Color(0.98, 0.58, 0.12))
+
+		"panda":
+			var dark := Color(0.16, 0.16, 0.20)
+			var snow := Color(0.99, 0.99, 0.98)
+			ci.draw_circle(p + Vector2(-0.36, -0.38) * s, 0.19 * s, dark)
+			ci.draw_circle(p + Vector2(0.36, -0.38) * s, 0.19 * s, dark)
+			draw_ellipse(ci, p + Vector2(0, 0.02) * s, 0.52 * s, 0.46 * s, snow)
+			draw_ellipse_outline(ci, p + Vector2(0, 0.02) * s, 0.52 * s, 0.46 * s, Color(0.84, 0.84, 0.86), lw * 0.7)
+			draw_ellipse(ci, p + Vector2(-0.20, -0.04) * s, 0.15 * s, 0.18 * s, dark, -0.25)
+			draw_ellipse(ci, p + Vector2(0.20, -0.04) * s, 0.15 * s, 0.18 * s, dark, 0.25)
+			# Bright sparkle eyes on dark panda patches
+			var blink := _is_blinking(t, phase)
+			if blink:
+				ci.draw_arc(p + Vector2(-0.20, -0.04) * s, 0.07 * s, 0.15 * PI, 0.85 * PI, 10, Color.WHITE, lw, true)
+				ci.draw_arc(p + Vector2(0.20, -0.04) * s, 0.07 * s, 0.15 * PI, 0.85 * PI, 10, Color.WHITE, lw, true)
+			else:
+				ci.draw_circle(p + Vector2(-0.20, -0.04) * s, 0.075 * s, Color.WHITE)
+				ci.draw_circle(p + Vector2(0.20, -0.04) * s, 0.075 * s, Color.WHITE)
+				ci.draw_circle(p + Vector2(-0.19, -0.04) * s, 0.045 * s, dark)
+				ci.draw_circle(p + Vector2(0.19, -0.04) * s, 0.045 * s, dark)
+				ci.draw_circle(p + Vector2(-0.21, -0.06) * s, 0.02 * s, Color.WHITE)
+				ci.draw_circle(p + Vector2(0.17, -0.06) * s, 0.02 * s, Color.WHITE)
+			_draw_cheeks(ci, p, s, 0.30, 0.12)
+			draw_ellipse(ci, p + Vector2(0, 0.10) * s, 0.10 * s, 0.068 * s, dark)
+			_draw_smile(ci, p + Vector2(-0.07, 0.18) * s, 0.07 * s, lw)
+			_draw_smile(ci, p + Vector2(0.07, 0.18) * s, 0.07 * s, lw)
+
+		"bunny":
+			var fur := Color(0.98, 0.96, 0.94)
+			var pnk := Color(0.99, 0.72, 0.80)
+			var ear_w := sin(t * 4.0 + phase) * 0.08
+			draw_ellipse(ci, p + Vector2(-0.22, -0.46) * s, 0.14 * s, 0.36 * s, fur, -0.14 + ear_w)
+			draw_ellipse(ci, p + Vector2(0.22, -0.46) * s, 0.14 * s, 0.36 * s, fur, 0.14 - ear_w)
+			draw_ellipse(ci, p + Vector2(-0.22, -0.46) * s, 0.08 * s, 0.25 * s, pnk, -0.14 + ear_w)
+			draw_ellipse(ci, p + Vector2(0.22, -0.46) * s, 0.08 * s, 0.25 * s, pnk, 0.14 - ear_w)
+			draw_ellipse(ci, p + Vector2(0, 0.10) * s, 0.48 * s, 0.42 * s, fur)
+			draw_ellipse_outline(ci, p + Vector2(0, 0.10) * s, 0.48 * s, 0.42 * s, Color(0.84, 0.80, 0.76), lw * 0.7)
+			_draw_cute_eyes(ci, p, s, 0.18, 0.04, t, phase, 0.072)
+			_draw_cheeks(ci, p, s, 0.28, 0.16)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-0.07, 0.12) * s, p + Vector2(0.07, 0.12) * s, p + Vector2(0, 0.19) * s]), Color(0.96, 0.52, 0.64))
+			_draw_smile(ci, p + Vector2(-0.07, 0.22) * s, 0.07 * s, lw)
+			_draw_smile(ci, p + Vector2(0.07, 0.22) * s, 0.07 * s, lw)
+
+		"bear":
+			var brn := Color(0.54, 0.34, 0.20)
+			var tan := Color(0.88, 0.72, 0.54)
+			ci.draw_circle(p + Vector2(-0.38, -0.36) * s, 0.18 * s, brn)
+			ci.draw_circle(p + Vector2(0.38, -0.36) * s, 0.18 * s, brn)
+			ci.draw_circle(p + Vector2(-0.38, -0.36) * s, 0.10 * s, tan)
+			ci.draw_circle(p + Vector2(0.38, -0.36) * s, 0.10 * s, tan)
+			ci.draw_circle(p + Vector2(0, 0.02) * s, 0.50 * s, brn)
+			draw_ellipse(ci, p + Vector2(0, 0.16) * s, 0.26 * s, 0.20 * s, tan)
+			_draw_cute_eyes(ci, p, s, 0.18, -0.06, t, phase, 0.072)
+			_draw_cheeks(ci, p, s, 0.30, 0.08)
+			draw_ellipse(ci, p + Vector2(0, 0.08) * s, 0.11 * s, 0.075 * s, ink)
+			_draw_smile(ci, p + Vector2(0, 0.18) * s, 0.12 * s, lw)
+
+		"giraffe":
+			var gold := Color(0.98, 0.78, 0.26)
+			var spot := Color(0.76, 0.42, 0.14)
+			# Little giraffe ossicones (horns)
+			ci.draw_line(p + Vector2(-0.18, -0.36) * s, p + Vector2(-0.22, -0.60) * s, gold, lw * 2.0)
+			ci.draw_line(p + Vector2(0.18, -0.36) * s, p + Vector2(0.22, -0.60) * s, gold, lw * 2.0)
+			ci.draw_circle(p + Vector2(-0.22, -0.62) * s, 0.085 * s, spot)
+			ci.draw_circle(p + Vector2(0.22, -0.62) * s, 0.085 * s, spot)
+			# Ears
+			draw_ellipse(ci, p + Vector2(-0.46, -0.26) * s, 0.20 * s, 0.10 * s, gold, -0.3)
+			draw_ellipse(ci, p + Vector2(0.46, -0.26) * s, 0.20 * s, 0.10 * s, gold, 0.3)
+			# Neck & head
+			draw_ellipse(ci, p + Vector2(0, 0.42) * s, 0.26 * s, 0.30 * s, gold)
+			draw_ellipse(ci, p + Vector2(0, -0.02) * s, 0.42 * s, 0.44 * s, gold)
+			# Cute giraffe spots
+			ci.draw_circle(p + Vector2(-0.20, -0.26) * s, 0.08 * s, spot)
+			ci.draw_circle(p + Vector2(0.22, -0.20) * s, 0.07 * s, spot)
+			ci.draw_circle(p + Vector2(-0.08, 0.46) * s, 0.07 * s, spot)
+			ci.draw_circle(p + Vector2(0.12, 0.52) * s, 0.06 * s, spot)
+			# Snout
+			draw_ellipse(ci, p + Vector2(0, 0.20) * s, 0.30 * s, 0.20 * s, Color(1.0, 0.90, 0.66))
+			_draw_cute_eyes(ci, p, s, 0.18, -0.06, t, phase, 0.068)
+			_draw_cheeks(ci, p, s, 0.28, 0.08)
+			ci.draw_circle(p + Vector2(-0.09, 0.16) * s, 0.032 * s, spot)
+			ci.draw_circle(p + Vector2(0.09, 0.16) * s, 0.032 * s, spot)
+			_draw_smile(ci, p + Vector2(0, 0.22) * s, 0.12 * s, lw)
+
+		"zebra":
+			var white := Color(0.99, 0.99, 0.99)
+			var dark := Color(0.16, 0.16, 0.20)
+			# Tufty mane on top
+			for mx in [-0.14, -0.05, 0.05, 0.14]:
+				draw_ellipse(ci, p + Vector2(mx, -0.52) * s, 0.05 * s, 0.12 * s, dark, mx * 1.4)
+			# Ears
+			draw_ellipse(ci, p + Vector2(-0.38, -0.38) * s, 0.12 * s, 0.20 * s, white, -0.35)
+			draw_ellipse(ci, p + Vector2(0.38, -0.38) * s, 0.12 * s, 0.20 * s, white, 0.35)
+			# Face oval
+			draw_ellipse(ci, p + Vector2(0, 0.02) * s, 0.44 * s, 0.48 * s, white)
+			draw_ellipse_outline(ci, p + Vector2(0, 0.02) * s, 0.44 * s, 0.48 * s, Color(0.80, 0.80, 0.84), lw * 0.7)
+			# Bold zebra stripes on forehead & cheeks
+			draw_ellipse(ci, p + Vector2(0, -0.32) * s, 0.05 * s, 0.14 * s, dark)
+			draw_ellipse(ci, p + Vector2(-0.34, -0.10) * s, 0.12 * s, 0.045 * s, dark, 0.2)
+			draw_ellipse(ci, p + Vector2(0.34, -0.10) * s, 0.12 * s, 0.045 * s, dark, -0.2)
+			draw_ellipse(ci, p + Vector2(-0.34, 0.05) * s, 0.12 * s, 0.045 * s, dark, -0.1)
+			draw_ellipse(ci, p + Vector2(0.34, 0.05) * s, 0.12 * s, 0.045 * s, dark, 0.1)
+			# Dark grey muzzle
+			draw_ellipse(ci, p + Vector2(0, 0.26) * s, 0.30 * s, 0.20 * s, Color(0.34, 0.34, 0.38))
+			_draw_cute_eyes(ci, p, s, 0.17, -0.06, t, phase, 0.068)
+			ci.draw_circle(p + Vector2(-0.10, 0.22) * s, 0.036 * s, dark)
+			ci.draw_circle(p + Vector2(0.10, 0.22) * s, 0.036 * s, dark)
+			_draw_smile(ci, p + Vector2(0, 0.27) * s, 0.12 * s, lw, Color.WHITE)
+
+		"tiger":
+			var org := Color(0.98, 0.56, 0.14)
+			var dark := Color(0.18, 0.13, 0.10)
+			ci.draw_circle(p + Vector2(-0.38, -0.36) * s, 0.16 * s, org)
+			ci.draw_circle(p + Vector2(0.38, -0.36) * s, 0.16 * s, org)
+			ci.draw_circle(p + Vector2(-0.38, -0.36) * s, 0.09 * s, Color(0.99, 0.78, 0.76))
+			ci.draw_circle(p + Vector2(0.38, -0.36) * s, 0.09 * s, Color(0.99, 0.78, 0.76))
+			draw_ellipse(ci, p + Vector2(0, 0.02) * s, 0.52 * s, 0.45 * s, org)
+			# White tiger chin/muzzle
+			draw_ellipse(ci, p + Vector2(0, 0.18) * s, 0.30 * s, 0.22 * s, Color(1.0, 0.96, 0.90))
+			# Bold tiger stripes
+			draw_ellipse(ci, p + Vector2(0, -0.32) * s, 0.045 * s, 0.12 * s, dark)
+			draw_ellipse(ci, p + Vector2(-0.13, -0.30) * s, 0.04 * s, 0.10 * s, dark, -0.25)
+			draw_ellipse(ci, p + Vector2(0.13, -0.30) * s, 0.04 * s, 0.10 * s, dark, 0.25)
+			for side in [-1.0, 1.0]:
+				draw_ellipse(ci, p + Vector2(side * 0.40, -0.02) * s, 0.12 * s, 0.04 * s, dark)
+				draw_ellipse(ci, p + Vector2(side * 0.38, 0.12) * s, 0.12 * s, 0.04 * s, dark)
+			_draw_cute_eyes(ci, p, s, 0.18, -0.05, t, phase, 0.072)
+			_draw_cheeks(ci, p, s, 0.28, 0.10)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-0.09, 0.07) * s, p + Vector2(0.09, 0.07) * s, p + Vector2(0, 0.16) * s]), Color(0.92, 0.42, 0.48))
+			_draw_smile(ci, p + Vector2(-0.07, 0.18) * s, 0.075 * s, lw)
+			_draw_smile(ci, p + Vector2(0.07, 0.18) * s, 0.075 * s, lw)
+
+		"sheep":
+			var wool := Color(0.99, 0.98, 0.96)
+			var wool_o := Color(0.86, 0.84, 0.80)
+			var face := Color(0.96, 0.84, 0.72)
+			# Fluffy cloud of wool puffs
+			for i in range(10):
+				var a := TAU * float(i) / 10.0
+				var wp := p + Vector2(cos(a), sin(a)) * 0.46 * s
+				ci.draw_circle(wp, 0.24 * s, wool_o)
+			for i in range(10):
+				var a := TAU * float(i) / 10.0
+				var wp := p + Vector2(cos(a), sin(a)) * 0.44 * s
+				ci.draw_circle(wp, 0.22 * s, wool)
+			# Floppy ears
+			draw_ellipse(ci, p + Vector2(-0.46, 0.02) * s, 0.18 * s, 0.10 * s, face, -0.3)
+			draw_ellipse(ci, p + Vector2(0.46, 0.02) * s, 0.18 * s, 0.10 * s, face, 0.3)
+			# Sweet face + wool tuft on forehead
+			draw_ellipse(ci, p + Vector2(0, 0.06) * s, 0.36 * s, 0.38 * s, face)
+			ci.draw_circle(p + Vector2(-0.14, -0.28) * s, 0.16 * s, wool)
+			ci.draw_circle(p + Vector2(0.0, -0.32) * s, 0.18 * s, wool)
+			ci.draw_circle(p + Vector2(0.14, -0.28) * s, 0.16 * s, wool)
+			_draw_cute_eyes(ci, p, s, 0.15, 0.02, t, phase, 0.066)
+			_draw_cheeks(ci, p, s, 0.24, 0.14)
+			_draw_smile(ci, p + Vector2(0, 0.16) * s, 0.11 * s, lw)
+
+		"horse":
+			var brn := Color(0.66, 0.38, 0.20)
+			var mane := Color(0.32, 0.18, 0.10)
+			var blaze := Color(0.98, 0.94, 0.86)
+			# Pointy horse ears + swooping dark mane
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-0.34, -0.24) * s, p + Vector2(-0.30, -0.60) * s, p + Vector2(-0.10, -0.40) * s]), brn)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0.34, -0.24) * s, p + Vector2(0.30, -0.60) * s, p + Vector2(0.10, -0.40) * s]), brn)
+			draw_ellipse(ci, p + Vector2(-0.04, -0.44) * s, 0.18 * s, 0.14 * s, mane, -0.3)
+			# Head + white forehead blaze + soft muzzle
+			draw_ellipse(ci, p + Vector2(0, 0.02) * s, 0.42 * s, 0.48 * s, brn)
+			draw_ellipse(ci, p + Vector2(0, -0.14) * s, 0.10 * s, 0.24 * s, blaze)
+			draw_ellipse(ci, p + Vector2(0, 0.26) * s, 0.34 * s, 0.24 * s, Color(0.88, 0.70, 0.54))
+			_draw_cute_eyes(ci, p, s, 0.18, -0.08, t, phase, 0.068)
+			_draw_cheeks(ci, p, s, 0.28, 0.06)
+			ci.draw_circle(p + Vector2(-0.11, 0.22) * s, 0.04 * s, mane)
+			ci.draw_circle(p + Vector2(0.11, 0.22) * s, 0.04 * s, mane)
+			_draw_smile(ci, p + Vector2(0, 0.29) * s, 0.13 * s, lw)
+
+		"bee":
+			var yel := Color(1.0, 0.84, 0.16)
+			var dark := Color(0.18, 0.15, 0.14)
+			var wing_flap := sin(t * 14.0 + phase) * 0.18
+			# Fluttering translucent wings
+			draw_ellipse(ci, p + Vector2(-0.30, -0.34) * s, 0.24 * s, 0.16 * s, Color(0.84, 0.96, 1.0, 0.85), -0.4 + wing_flap)
+			draw_ellipse(ci, p + Vector2(0.30, -0.34) * s, 0.24 * s, 0.16 * s, Color(0.84, 0.96, 1.0, 0.85), 0.4 - wing_flap)
+			# Cute antennae
+			ci.draw_line(p + Vector2(-0.14, -0.34) * s, p + Vector2(-0.26, -0.56) * s, dark, lw)
+			ci.draw_line(p + Vector2(0.14, -0.34) * s, p + Vector2(0.26, -0.56) * s, dark, lw)
+			ci.draw_circle(p + Vector2(-0.26, -0.58) * s, 0.055 * s, dark)
+			ci.draw_circle(p + Vector2(0.26, -0.58) * s, 0.055 * s, dark)
+			# Plump striped bee body
+			draw_ellipse(ci, p + Vector2(0, 0.06) * s, 0.48 * s, 0.40 * s, yel)
+			draw_ellipse(ci, p + Vector2(0, 0.18) * s, 0.42 * s, 0.08 * s, dark)
+			draw_ellipse(ci, p + Vector2(0, 0.34) * s, 0.30 * s, 0.07 * s, dark)
+			_draw_cute_eyes(ci, p, s, 0.16, -0.06, t, phase, 0.068)
+			_draw_cheeks(ci, p, s, 0.28, 0.04)
+			_draw_smile(ci, p + Vector2(0, 0.03) * s, 0.11 * s, lw)
+
+		"turtle":
+			var shell := Color(0.22, 0.60, 0.32)
+			var shell_hi := Color(0.34, 0.76, 0.42)
+			var skin := Color(0.56, 0.86, 0.44)
+			# Little feet
+			draw_ellipse(ci, p + Vector2(-0.36, 0.44) * s, 0.16 * s, 0.11 * s, skin)
+			draw_ellipse(ci, p + Vector2(0.36, 0.44) * s, 0.16 * s, 0.11 * s, skin)
+			# Domed patterned green shell
+			draw_ellipse(ci, p + Vector2(0, 0.16) * s, 0.56 * s, 0.38 * s, shell)
+			draw_ellipse(ci, p + Vector2(0, 0.10) * s, 0.32 * s, 0.22 * s, shell_hi)
+			draw_ellipse(ci, p + Vector2(0, 0.34) * s, 0.52 * s, 0.12 * s, Color(0.92, 0.84, 0.52))
+			# Smiling turtle head peeking happily on top!
+			ci.draw_circle(p + Vector2(0, -0.26) * s, 0.32 * s, skin)
+			_draw_cute_eyes(ci, p + Vector2(0, -0.26) * s, s, 0.13, -0.03, t, phase, 0.062)
+			_draw_cheeks(ci, p + Vector2(0, -0.26) * s, s, 0.22, 0.07)
+			_draw_smile(ci, p + Vector2(0, -0.19) * s, 0.10 * s, lw)
+
+		"koala":
+			var grey := Color(0.64, 0.68, 0.72)
+			var fuzzy := Color(0.94, 0.95, 0.96)
+			# Big round fuzzy koala ears
+			ci.draw_circle(p + Vector2(-0.46, -0.14) * s, 0.24 * s, grey)
+			ci.draw_circle(p + Vector2(0.46, -0.14) * s, 0.24 * s, grey)
+			ci.draw_circle(p + Vector2(-0.46, -0.14) * s, 0.15 * s, fuzzy)
+			ci.draw_circle(p + Vector2(0.46, -0.14) * s, 0.15 * s, fuzzy)
+			# Round koala head
+			draw_ellipse(ci, p + Vector2(0, 0.02) * s, 0.46 * s, 0.44 * s, grey)
+			_draw_cute_eyes(ci, p, s, 0.20, -0.06, t, phase, 0.066)
+			_draw_cheeks(ci, p, s, 0.30, 0.10)
+			# Iconic big oval dark koala nose!
+			draw_ellipse(ci, p + Vector2(0, 0.08) * s, 0.12 * s, 0.17 * s, Color(0.22, 0.22, 0.26))
+			ci.draw_circle(p + Vector2(-0.04, 0.02) * s, 0.03 * s, Color(1, 1, 1, 0.45))
+			_draw_smile(ci, p + Vector2(0, 0.26) * s, 0.10 * s, lw)
+
+		"fox":
+			var orange := Color(0.95, 0.46, 0.16)
+			var dark := Color(0.74, 0.30, 0.08)
+			var cream := Color(1.0, 0.95, 0.86)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-0.44, -0.14) * s, p + Vector2(-0.38, -0.62) * s, p + Vector2(-0.08, -0.38) * s]), orange)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0.44, -0.14) * s, p + Vector2(0.38, -0.62) * s, p + Vector2(0.08, -0.38) * s]), orange)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-0.36, -0.20) * s, p + Vector2(-0.33, -0.50) * s, p + Vector2(-0.14, -0.36) * s]), cream)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0.36, -0.20) * s, p + Vector2(0.33, -0.50) * s, p + Vector2(0.14, -0.36) * s]), cream)
+			draw_ellipse(ci, p + Vector2(0, 0.02) * s, 0.52 * s, 0.42 * s, orange)
+			draw_ellipse(ci, p + Vector2(-0.24, 0.16) * s, 0.28 * s, 0.20 * s, cream, -0.15)
+			draw_ellipse(ci, p + Vector2(0.24, 0.16) * s, 0.28 * s, 0.20 * s, cream, 0.15)
+			draw_ellipse(ci, p + Vector2(0, 0.22) * s, 0.24 * s, 0.16 * s, cream)
+			_draw_cute_eyes(ci, p, s, 0.20, -0.02, t, phase, 0.072)
+			_draw_cheeks(ci, p, s, 0.30, 0.10)
+			draw_ellipse(ci, p + Vector2(0, 0.12) * s, 0.095 * s, 0.068 * s, dark)
+			_draw_smile(ci, p + Vector2(0, 0.20) * s, 0.11 * s, lw)
 
 static func draw_item(ci: CanvasItem, key: String, c: Vector2, s: float, t: float = 0.0, phase: float = 0.0) -> void:
 	var bob := Vector2(0, sin(t * 2.8 + phase) * s * 0.03)

@@ -1,22 +1,22 @@
 class_name StickerBookScreen
 extends Control
 ## Collectible 16-Sticker Album — unlocked by earning Golden Stars across mini-games!
-## Kids can tap any unlocked sticker to make it bounce, burst confetti, and hear Pip!
+## Tap any unlocked sticker to make it DANCE with music notes, confetti, and Pip's voice!
 
 signal confetti_burst(pos: Vector2)
 signal celebrate_pip
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	VoiceManager.speak("sticker_intro", true)
 
 func _build_ui() -> void:
 	var vb := VBoxContainer.new()
-	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(vb)
+	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.add_theme_constant_override("separation", 10)
-	add_child(vb)
 
 	var header := Label.new()
 	header.text = "My Sticker Book (" + str(GameState.unlocked_stickers.size()) + " / " + str(GameState.STICKER_CATALOG.size()) + ")"
@@ -58,8 +58,9 @@ func _build_ui() -> void:
 		card.custom_minimum_size = Vector2(210, 170)
 		card.pressed.connect(func(c: StorybookCard):
 			if GameState.is_sticker_unlocked(sid):
-				c.celebrate()
-				SfxManager.play("correct")
+				# Real joyful dance animation with rocking, hopping, squash-stretch, and musical notes!
+				c.dance()
+				SfxManager.play("fanfare")
 				celebrate_pip.emit()
 				confetti_burst.emit(c.global_position + c.size * 0.5)
 				if str(entry["kind"]) == "animal":
