@@ -1,0 +1,9 @@
+# Godot 4 cache & local editor files
+.godot/
+*.tmp
+
+# Exported native binaries (attached to GitHub Releases rather than tracked in git)
+builds/
+
+# Node / voice-gen scratch
+node_modules/

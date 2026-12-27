@@ -1,0 +1,123 @@
+class_name GameMemory
+extends MiniGameBase
+## Mini-Game 7: Peek-a-Boo Pairs — Kid-friendly memory flip!
+## Flip two chunky cards to match animal friends; Pip names every animal you reveal!
+
+var _grid: GridContainer
+var _first_card: StorybookCard = null
+var _second_card: StorybookCard = null
+var _pairs_total: int = 3
+var _pairs_found: int = 0
+
+func _setup_game() -> void:
+	skill_id = "memory"
+	total_rounds = 3 if GameState.age_mode == "little" else 4
+	# Rebuild star dots to match pair count
+	for c in _progress_row.get_children():
+		c.queue_free()
+	_star_dots.clear()
+	for i in range(total_rounds):
+		var dot := _StarDot.new()
+		_progress_row.add_child(dot)
+		_star_dots.append(dot)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stage_host.add_child(center)
+
+	_grid = GridContainer.new()
+	_grid.add_theme_constant_override("h_separation", 20)
+	_grid.add_theme_constant_override("v_separation", 20)
+	center.add_child(_grid)
+
+	_start_next_round(true)
+
+func _start_next_round(with_intro: bool = false) -> void:
+	for c in _grid.get_children():
+		c.queue_free()
+	_first_card = null
+	_second_card = null
+	_pairs_total = total_rounds
+	_pairs_found = 0
+	current_round = 0
+	_update_star_dots()
+
+	_grid.columns = 3 if _pairs_total == 3 else 4
+
+	var pool := StorybookArt.ANIMAL_KEYS.duplicate()
+	pool.shuffle()
+	var deck: Array[String] = []
+	for i in range(_pairs_total):
+		deck.append(pool[i])
+		deck.append(pool[i])
+	deck.shuffle()
+
+	var card_sz := Vector2(210, 195) if _pairs_total == 3 else Vector2(185, 185)
+	for key in deck:
+		var card := StorybookCard.new()
+		card.card_id = key
+		card.art_kind = "animal"
+		card.art_key = key
+		card.label_text = StorybookArt.ANIMAL_NAMES[key]
+		card.is_face_down = true
+		card.custom_minimum_size = card_sz
+		card.pressed.connect(_on_card_pressed)
+		_grid.add_child(card)
+
+	if with_intro:
+		VoiceManager.speak("intro_memory", true)
+
+func _on_card_pressed(card: StorybookCard) -> void:
+	if input_locked or card.is_matched or not card.is_face_down:
+		return
+
+	SfxManager.play("flip")
+	card.animate_flip(false)
+
+	if _first_card == null:
+		_first_card = card
+		VoiceManager.speak("animal_name_" + card.card_id, false)
+		return
+
+	_second_card = card
+	input_locked = true
+
+	if _first_card.card_id == _second_card.card_id:
+		_first_card.is_matched = true
+		_second_card.is_matched = true
+		_first_card.celebrate()
+		_second_card.celebrate()
+		_pairs_found += 1
+		current_round = _pairs_found
+		_update_star_dots()
+		SfxManager.play("correct")
+		celebrate_pip.emit()
+		confetti_burst.emit(_second_card.global_position + _second_card.size * 0.5)
+		VoiceManager.speak_sequence(["animal_name_" + card.card_id, "memory_match"])
+
+		var is_all_done := _pairs_found >= _pairs_total
+		get_tree().create_timer(1.8 if not is_all_done else 2.2).timeout.connect(func():
+			if not is_inside_tree():
+				return
+			_first_card = null
+			_second_card = null
+			if is_all_done:
+				_show_victory_banner()
+			else:
+				input_locked = false
+		, CONNECT_ONE_SHOT)
+	else:
+		VoiceManager.speak_sequence(["animal_name_" + card.card_id, "memory_try"])
+		var c1 := _first_card
+		var c2 := _second_card
+		get_tree().create_timer(1.35).timeout.connect(func():
+			if not is_inside_tree():
+				return
+			if is_instance_valid(c1):
+				c1.animate_flip(true)
+			if is_instance_valid(c2):
+				c2.animate_flip(true)
+			_first_card = null
+			_second_card = null
+			input_locked = false
+		, CONNECT_ONE_SHOT)
